@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Despedida de soltera</title>
+<meta name="claude:search" content="Presentación interactiva para una despedida de soltera: bienvenida, ruleta para repartir invitadas en dos equipos, marcador de puntos, una pantalla ilustrada por juego con temporizadores y un rosco tipo Pasapalabra con reloj. Fondo ciruela profundo con rosa fuerte y champagne, letras redondeadas, estilo fiesta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Gochi+Hand&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbeedd;--bg2:#f3dfca;--ink:#5c0f22;--mute:#8a4b57;--pink:#7a1430;--ch:#5c0f22;--ok:#3f7d4e;--no:#b3261e;--pas:#3a6ea5}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:19px/1.45 'Patrick Hand',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Caveat,cursive;font-weight:700;line-height:1;margin:0}
+button,input,textarea{font:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--pink);color:#fff8ec;font-family:'Gochi Hand',sans-serif;font-size:19px;cursor:pointer}
+button.g{background:transparent;border:2px solid var(--mute);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ch);outline-offset:2px}
+input,textarea{font-size:16px;background:#fff8ec;color:var(--ink);border:2px solid #b98b8f;border-radius:12px;padding:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#nav{position:fixed;top:12px;right:12px;z-index:20;display:flex;gap:8px;align-items:center}
+#nav button{background:#fff8ec;color:var(--ink);border:2px solid var(--ink);padding:6px 14px}
+#cnt{font-family:'Gochi Hand';color:var(--mute);font-size:15px;padding:0 4px}
+.slide{display:none;min-height:100dvh;padding:72px max(20px,5vw) 150px;align-items:center;gap:4vw;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.slide.on{display:grid}
+.slide h2{font-size:clamp(36px,6vw,72px);color:var(--ch)}
+.slide .kick{font-family:'Gochi Hand';color:var(--pink);font-size:20px;font-weight:600;margin-bottom:10px}
+.slide p{font-size:clamp(17px,1.8vw,22px);max-width:34em}
+.pts{display:inline-block;background:var(--pink);color:#fff8ec;border-radius:999px;padding:4px 14px;font-family:'Gochi Hand';font-weight:600;margin-top:6px}
+.art svg{width:100%;height:auto;max-height:62vh;display:block}
+.art svg :not(text){stroke:#5c0f22;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.art svg text{fill:#5c0f22}
+@media(max-width:800px){.slide{grid-template-columns:minmax(0,1fr)}.art{order:-1}.art svg{max-height:34vh}}
+</style>
+<div id="nav"><span id="cnt"></span><button id="prev" aria-label="Anterior">◀</button><button id="next" aria-label="Siguiente">▶</button><button id="fs" aria-label="Pantalla completa">⛶</button></div>
+
+<main id="deck">
+
+<style>
+#s-bienvenida{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);text-align:center}
+#s-bienvenida h1{font-size:clamp(48px,7vw,104px);line-height:1;color:var(--ch)}
+#s-bienvenida img{width:100%;max-height:calc(100dvh - 240px);object-fit:contain;display:block;border-radius:6px;box-shadow:0 10px 30px #5c0f2226}
+
+#nm{color:var(--pink);outline:none;border-bottom:3px dashed transparent}
+#nm:hover,#nm:focus{border-color:var(--mute)}
+</style>
+<section class="slide" id="s-bienvenida">
+  <div class="art"><img src="invite.jpg" alt="LH's Last Dance"></div>
+  <div>
+    <div class="art" data-ill="garland" style="max-width:420px;margin:0 auto 10px"></div>
+    <div class="kick" style="font-size:26px">Bienvenidos a</div>
+    <h1>la despedida de soltera de <span id="nm" contenteditable="true" spellcheck="false">LH</span></h1>
+    <p style="margin:18px auto 0;color:var(--mute)">Tocá el nombre para cambiarlo · Flechas ◀ ▶ para avanzar</p>
+  </div>
+</section>
+
+<style>
+#s-ruleta{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#wheelbox{position:relative;max-width:520px;width:100%;margin:auto}
+#wheel{width:100%;aspect-ratio:1;display:block}
+#wheelbox::after{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);border:18px solid transparent;border-top:34px solid var(--ch);}
+#pick{min-height:48px;font-family:'Gochi Hand';font-size:clamp(22px,2.6vw,32px);color:var(--ch);text-align:center;margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#names{width:100%;height:120px}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.team{background:var(--bg2);border-radius:18px;padding:12px}
+.tl{display:block;font-size:15px;color:var(--mute)}.st span[contenteditable]{outline:none;border-bottom:2px dashed #fff8ec66;padding:0 4px;cursor:text}
+.team input{width:100%;font-family:'Gochi Hand';font-weight:600;margin-bottom:8px}
+.team ul{margin:0;padding-left:20px;min-height:40px}
+.team{border:2px solid var(--ink)}
+</style>
+<section class="slide" id="s-ruleta">
+  <div>
+    <div id="wheelbox"><canvas id="wheel" width="800" height="800"></canvas></div>
+    <div id="pick"></div>
+  </div>
+  <div>
+    <div class="kick">Armamos los equipos</div>
+    <h2>La ruleta</h2>
+    <label for="names" style="display:block;margin-top:14px;color:var(--mute)">Nombres (uno por línea)</label>
+    <textarea id="names" placeholder="Cami&#10;Flori&#10;Sofi&#10;…"></textarea>
+    <div class="row"><button id="spin">Girar</button><button class="g" id="all">Repartir todas</button><button class="g" id="resetT">Reiniciar equipos</button></div>
+    <div class="teams">
+      <div class="team"><label for="t1" class="tl">Nombre del equipo 1</label><input id="t1" placeholder="Ej: Las Novias Fugitivas"><ul id="l1"></ul></div>
+      <div class="team"><label for="t2" class="tl">Nombre del equipo 2</label><input id="t2" placeholder="Ej: Las del Ramo"><ul id="l2"></ul></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#s-crono{grid-template-columns:minmax(0,1fr)}
+.crono{display:grid;gap:8px;max-width:1000px;width:100%;margin-top:20px}
+.crono div{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--bg2);border-radius:14px;padding:10px 16px;font-size:clamp(16px,1.6vw,20px)}
+.crono b{font-family:'Gochi Hand';color:var(--ch)}
+.crono .pz{background:transparent;border:2px dashed #b98b8f;color:var(--mute)}
+.crono em{font-style:normal;color:var(--pink);font-family:'Gochi Hand'}
+</style>
+<section class="slide" id="s-crono">
+  <div>
+    <div class="kick">La noche</div>
+    <h2>Cronograma</h2>
+    <div class="crono" id="crono"></div>
+  </div>
+</section>
+
+<section class="slide" data-g="linea">
+  <div><div class="kick">Juego 1 · Solo la novia</div><h2>La Línea del Tiempo Express</h2><div class="timer" data-s="60"></div></div>
+  <div class="art" data-ill="linea"></div>
+</section>
+
+<section class="slide" data-g="telefono">
+  <div><div class="kick">Juego 2 · Equipos</div><h2>Teléfono Descompuesto con Mímica</h2>
+  <p>Dos filas de espaldas. La novia le hace la escena con mímica a la última de cada equipo, que la va pasando hasta la primera, y la primera tiene que adivinarla. La novia hace 2 escenas.</p><span class="pts">+100 por escena adivinada</span></div>
+  <div class="art" data-ill="telefono"></div>
+</section>
+
+<section class="slide" data-g="pausa1">
+  <div><div class="kick">Pausa</div><h2>A picar algo y servirse un trago</h2><p>Volvemos en 15 minutos.</p></div>
+  <div class="art" data-ill="pausa"></div>
+</section>
+
+<section class="slide" data-g="postas">
+  <div><div class="kick">Juego 3 · Equipos</div><h2>Postas de Destreza</h2>
+  <p>Seis postas. Cada equipo manda a una integrante distinta a cada una, así juegan todas.</p><span class="pts">+100 por posta ganada</span></div>
+  <div class="art" data-ill="postas"></div>
+</section>
+
+<section class="slide" data-g="copa">
+  <div><div class="kick">Posta 1</div><h2>La Copa</h2>
+  <p>Traer la copa llena de agua arrastrando el papel, sin que se caiga ni se rompa.</p><span class="pts">+100</span></div>
+  <div class="art" data-ill="copa"></div>
+</section>
+
+<section class="slide" data-g="pareja">
+  <div><div class="kick">Posta 2</div><h2>Encontrá a tu pareja</h2>
+  <p>Se arman parejas, todas se tapan los ojos y se tienen que encontrar. Gana la primera pareja que se junta.</p><span class="pts">+100</span></div>
+  <div class="art" data-ill="pareja"></div>
+</section>
+
+<section class="slide" data-g="tanga">
+  <div><div class="kick">Posta 3</div><h2>Pasame la tanga</h2>
+  <p>Relevo: cada una suma un vaso a la torre y le pasa la bombacha a la siguiente.</p><span class="pts">+100</span></div>
+  <div class="art" data-ill="tanga"></div>
+</section>
+
+<section class="slide" data-g="botella">
+  <div><div class="kick">Posta 4</div><h2>La botella más lejos</h2>
+  <p>Sin pasar la línea y sostenidas por el equipo, apoyar la botella lo más lejos posible.</p><span class="pts">+100</span></div>
+  <div class="art" data-ill="botella"></div>
+</section>
+
+<section class="slide" data-g="papel">
+  <div><div class="kick">Posta 5</div><h2>Embocar el palo en el papel higiénico</h2>
+  <p>Pasan todas por turnos cronometrados. Se suman los tiempos de cada equipo y gana el de menor tiempo total.</p><span class="pts">+100 al equipo más rápido</span>
+  <div class="timer" data-s="sw" data-k="papel"></div></div>
+  <div class="art" data-ill="papel"></div>
+</section>
+
+<style>
+#s-poses{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#pbox{position:relative;max-width:520px;width:100%;margin:auto}
+#pwheel{width:100%;aspect-ratio:1;display:block}
+#pbox::after{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);border:18px solid transparent;border-top:34px solid var(--ch)}
+#ppick{min-height:48px;font-family:'Gochi Hand';font-size:clamp(24px,2.8vw,36px);color:var(--ch);text-align:center;margin-top:10px}
+#plist{width:100%;height:160px}
+</style>
+<section class="slide" id="s-poses">
+  <div>
+    <div id="pbox"><canvas id="pwheel" width="800" height="800"></canvas></div>
+    <div id="ppick"></div>
+  </div>
+  <div>
+    <div class="kick">Posta 6</div>
+    <h2>La ruleta de posiciones</h2>
+    <p>Gira la ruleta para cada equipo. Una pareja del equipo tiene que armar la posición que salió y quedarse quieta 10 segundos. La novia elige la mejor.</p><span class="pts">+100</span>
+    <div class="row"><button id="pspin"></button></div>
+    <details><summary style="cursor:pointer;color:var(--mute)">Editar posiciones (una por línea)</summary><textarea id="plist" spellcheck="false"></textarea></details>
+  </div>
+</section>
+
+<section class="slide" data-g="pausa2">
+  <div><div class="kick">Pausa</div><h2>Recargamos energía</h2><p>Se viene el momento de la novia.</p></div>
+  <div class="art" data-ill="pausa"></div>
+</section>
+
+<section class="slide" data-g="desfile">
+  <div><div class="kick">Juego 4 · Equipos · El momento de la novia</div><h2>Desfile Express: Diseñando el Vestido</h2>
+  <p>7 minutos para recorrer la casa y vestir a la novia con sábanas, toallas, papel, broches y cintas. Después, desfile con música de pasarela. La novia elige.</p><span class="pts">+200 al ganador</span>
+  <div class="timer" data-s="420"></div></div>
+  <div class="art" data-ill="desfile"></div>
+</section>
+
+<style>
+#s-rosco{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#rsvg{width:100%;max-width:600px;max-height:78vh;display:block;margin:auto}
+#rsvg text{font-family:'Gochi Hand'}
+.lt circle{transition:fill .3s}
+#rpanel{background:var(--bg2);border-radius:24px;padding:clamp(18px,3vw,32px)}
+#rlet{font-family:'Gochi Hand';font-size:clamp(22px,2.4vw,30px);color:var(--pink);font-weight:600}
+#rdef{font-size:clamp(22px,2.6vw,34px);line-height:1.25;font-family:'Gochi Hand';font-weight:500;min-height:2.6em;margin:8px 0 12px}
+#rans{font-family:'Gochi Hand';font-weight:700;font-size:clamp(28px,3.4vw,46px);min-height:1.3em;color:var(--ok)}
+#rans.x{color:var(--no)}
+.rbtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.rbtn button{font-size:clamp(16px,1.6vw,20px);min-height:60px;border-radius:18px}
+#bp{background:var(--pas)}#bn{background:var(--no)}#bo{background:var(--ok)}
+.rbtn button:disabled{opacity:.4;cursor:default}
+#redit{position:fixed;inset:0;z-index:40;background:#5c0f2299;display:none;place-items:center;padding:16px}
+#redit.on{display:grid}
+#redit>div{background:var(--bg2);border-radius:20px;padding:20px;width:min(760px,100%);max-height:92dvh;overflow:auto}
+#rtxt{width:100%;height:50vh;font-family:ui-monospace,monospace;font-size:15px}
+</style>
+<section class="slide" id="s-rosco">
+  <svg id="rsvg" viewBox="0 0 600 600" aria-label="Rosco"></svg>
+  <div>
+    <div class="kick">Juego 5 · Solo la novia</div>
+    <h2 style="font-size:clamp(32px,4.5vw,56px)">El Rosco del Novio</h2>
+    <div id="rpanel" style="margin-top:16px">
+      <div id="rlet"></div>
+      <div id="rdef"></div>
+      <div id="rans"></div>
+      <div class="rbtn"><button id="bp">Pasapalabra</button><button id="bn">No</button><button id="bo">Correcta · revelar</button></div>
+      <div class="row" style="margin:0"><button id="rgo">Arrancar reloj</button><button class="g" id="rreset">Reiniciar rosco</button><button class="g" id="redbtn">Cargar definiciones</button></div>
+      <p style="font-size:14px;color:var(--mute);margin:10px 0 0">Atajos: P pasapalabra · N no · Enter correcta · Espacio reloj. La respuesta solo se muestra si es correcta.</p>
+    </div>
+  </div>
+  <div id="redit"><div>
+    <h3 style="color:var(--ch);font-size:26px">Definiciones del Rosco</h3>
+    <p style="font-size:15px;color:var(--mute)">Una línea por letra: <b>letra | definición | respuesta</b>. Se guarda en este navegador.</p>
+    <textarea id="rtxt" spellcheck="false"></textarea>
+    <div class="row"><label for="rtime" style="align-self:center">Tiempo (segundos)</label><input id="rtime" type="number" min="30" step="10" style="width:120px"></div>
+    <div class="row"><button id="rsave">Guardar</button><button class="g" id="rcancel">Cancelar</button></div>
+  </div></div>
+</section>
+
+<section class="slide" data-g="karaoke">
+  <div><div class="kick">Gran final · Todas</div><h2>Karaoke</h2>
+  <p>Micrófono al centro de la mesa. Arranca el tema: la primera que agarra el micrófono, dice cuál es y lo canta, suma.</p><span class="pts">+50 por tema</span></div>
+  <div class="art" data-ill="karaoke"></div>
+</section>
+
+<style>
+#s-final{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}
+#s-final .art{width:min(320px,60vw)}
+#fin{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+#fin div{background:var(--bg2);border-radius:20px;padding:16px 28px;font-family:'Gochi Hand';font-size:24px}
+#fin b{display:block;font-size:56px;color:var(--ch)}
+#fin .win{outline:4px solid var(--ch)}
+</style>
+<section class="slide" id="s-final">
+  <div class="art" data-ill="final"></div>
+  <div><h2 id="ftit">¡Y el equipo ganador es…!</h2><div id="fin"></div></div>
+</section>
+
+</main>
+
+<style>
+.timer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.timer b{font-family:'Gochi Hand';font-size:clamp(44px,6vw,80px);color:var(--ch);min-width:3.2em;font-variant-numeric:tabular-nums}
+.timer.end b{color:var(--no)}
+.timer small{display:block;width:100%;color:var(--mute);font-size:16px}
+#score{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#5c0f22;color:#fff8ec;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px;padding:8px 12px}
+#score.min .sb{display:none}
+.st{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.st span{font-family:'Gochi Hand';font-weight:600}
+.st strong{font-family:'Gochi Hand';font-size:32px;color:#fff8ec;min-width:2.4em;text-align:center}
+.sb{padding:4px 10px;min-height:40px;font-size:16px;background:#fff8ec;color:#5c0f22}
+#hide{position:absolute;right:8px;top:-44px;background:#5c0f22;font-size:14px;min-height:36px;padding:4px 12px}
+</style>
+<div id="score">
+  <button id="hide">Puntos</button>
+  <div class="st" data-t="0"><span contenteditable="true" spellcheck="false" title="Tocá para cambiar el nombre"></span><strong></strong></div>
+  <div class="st" data-t="1"><span contenteditable="true" spellcheck="false" title="Tocá para cambiar el nombre"></span><strong></strong></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LET='ABCDEFGHIJKLMNOPQRSTUVZ'.split('');
+const DEF={name:'LH',names:'',t:['Equipo 1','Equipo 2'],teams:[[],[]],score:[0,0],slide:0,emb:{},pt:0,poses:['La cucharita','A caballito','La levantada de Dirty Dancing','Titanic en la proa','El beso de cine colgando','La carretilla','Tango con la rosa en la boca','El abrazo del oso','La foto de casamiento a upa','Romeo y Julieta en el balcón'].join('\n'),
+  rosco:{time:150,data:{B:['Un equipo de fútbol','Boca'],E:['Empieza con E: actividad que hacen juntos','Esquiar'],H:['Lo que él se rompió en marzo de 2019','Hombro'],M:['Nombre del papá de Ber','Miguel']}},
+  rs:{st:{},cur:0,left:150}};
+let S;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem('despedida-lh',JSON.stringify(S))}catch(e){}};
+let actx;
+const beep=()=>{try{actx=actx||new AudioContext();[0,.25,.5].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.3,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.2);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.22)})}catch(e){}};
+
+/* ---------- illustrations ---------- */
+const P='#7a1430',C='#f3d9c8',W='#fff8ec',L='#e9c2b6',H='#5c0f22';
+const fig=(x,y,c,s=1,extra='')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-20 0Q-20-44 0-46Q20-44 20 0Z" fill="${c}"/><circle cy="-62" r="15" fill="${C}"/><path d="M-16-62q0-20 16-20t16 20q-4-12-16-12t-16 12z" fill="${H}"/>${extra}</g>`;
+const conf=n=>Array.from({length:Math.ceil(n/2)},(_,i)=>star((i*83)%280+10,(i*47)%190+15,7+(i%3)*2)).join('')||Array.from({length:n},(_,i)=>`<rect x="${(i*53)%290+5}" y="${(i*37)%200+5}" width="8" height="14" rx="2" fill="${[P,C,W,'#a8324a'][i%4]}" transform="rotate(${i*41%180} ${(i*53)%290+9} ${(i*37)%200+12})" opacity=".85"/>`).join('');
+const blind='<rect x="-17" y="-68" width="34" height="8" rx="3" fill="#5c0f22"/>';
+const star=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;d+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return `<path d="${d}Z" fill="#5c0f22"/>`};
+const ILL={
+garland:`<path d="M5 40Q80 90 150 30Q220 90 295 40" fill="none"/>${[[30,55,10],[70,72,13],[110,58,9],[190,58,9],[230,72,13],[270,55,10]].map(a=>star(...a)).join('')}<path d="M150 30q-22-22-30-6t30 6q22-22 30-6t-30 6l-10 50M150 30l12 52" fill="none"/>`,
+welcome:`<circle cx="150" cy="128" r="56" fill="none" stroke="${C}" stroke-width="14"/><path d="M128 70l22-30 22 30z" fill="${W}"/><path d="M138 40h24l-12-16z" fill="${P}"/><path d="M210 40q30 20 18 60" stroke="${W}" stroke-width="3" fill="none" stroke-dasharray="4 6"/>`,
+linea:`<line x1="25" y1="120" x2="260" y2="120" stroke="${C}" stroke-width="6" stroke-linecap="round"/>${[30,75,120,165,210].map((x,i)=>`<circle cx="${x}" cy="120" r="12" fill="${i%2?P:W}"/><rect x="${x-18}" y="${i%2?140:62}" width="36" height="26" rx="6" fill="${L}"/><line x1="${x-10}" y1="${i%2?150:72}" x2="${x+10}" y2="${i%2?150:72}" stroke="${C}" stroke-width="3"/>`).join('')}<path d="M262 112c0-10 14-10 14 0 0-10 14-10 14 0 0 10-14 18-14 22 0-4-14-12-14-22z" fill="${P}"/>`,
+telefono:`<line x1="10" y1="190" x2="290" y2="190" stroke="${L}" stroke-width="4"/>${fig(50,190,P,.9,'<text x="-6" y="-92" font-size="30" fill="#ffd6a5" font-family="Caveat">?</text>')}${fig(110,190,L,.9)}${fig(170,190,P,.9,'<path d="M20-40l22-18M20-34l26-2" stroke="#5c0f22" stroke-width="4" stroke-linecap="round"/>')}${fig(240,190,L,.9,'<path d="M-30-80q-10 10 0 20M-40-86q-16 16 0 32" stroke="#fff3f8" stroke-width="3" fill="none"/>')}`,
+pausa:`<path d="M90 60h80l-40 50z" fill="${P}" opacity=".85"/><line x1="130" y1="110" x2="130" y2="170" stroke="${W}" stroke-width="5"/><ellipse cx="130" cy="172" rx="26" ry="6" fill="${W}"/><circle cx="160" cy="58" r="10" fill="${C}"/><line x1="105" y1="40" x2="140" y2="80" stroke="${C}" stroke-width="4"/><ellipse cx="220" cy="160" rx="50" ry="14" fill="${L}"/>${[195,212,230,246].map((x,i)=>`<circle cx="${x}" cy="${150-(i%2)*6}" r="9" fill="${i%2?C:P}"/>`).join('')}`,
+desfile:`${conf(8)}<rect x="40" y="185" width="220" height="10" rx="5" fill="${L}"/>${fig(150,185,'none',1.25)}<path d="M150 112l-40 72h80z" fill="${W}"/><path d="M134 112h32l-6 24h-20z" fill="${W}"/>${[[128,140],[170,150],[140,170]].map(([x,y])=>`<rect x="${x}" y="${y}" width="6" height="16" rx="2" fill="${P}"/>`).join('')}<path d="M150 94q-30 30-46 90" stroke="${C}" stroke-width="3" fill="none" stroke-dasharray="5 5"/>`,
+postas:`${[[70,'copa'],[150,'cup'],[230,'bot']].map(([x,k])=>`<circle cx="${x}" cy="110" r="44" fill="${L}"/>`+(k=='copa'?`<path d="M${x-14} 92h28q0 22-14 24q-14-2-14-24z" fill="#7a1430"/><line x1="${x}" y1="116" x2="${x}" y2="132" stroke="${W}" stroke-width="3"/><line x1="${x-10}" y1="132" x2="${x+10}" y2="132" stroke="${W}" stroke-width="3"/>`:k=='cup'?`<path d="M${x-14} 92h28l-4 36h-20z" fill="#a8324a"/><path d="M${x-14} 92h28" stroke="${W}" stroke-width="3"/>`:`<rect x="${x-9}" y="96" width="18" height="34" rx="5" fill="#fff8ec"/><rect x="${x-5}" y="86" width="10" height="12" fill="#fff8ec"/>`)).join('')}<text x="150" y="190" text-anchor="middle" fill="${C}" font-family="Caveat" font-size="20">+ encontrá a tu pareja</text>`,
+copa:`<rect x="40" y="160" width="150" height="16" rx="3" fill="${W}" transform="skewX(-12)"/><path d="M98 80h48q0 44-24 48q-24-4-24-48z" fill="none" stroke="${W}" stroke-width="4"/><path d="M101 96h42q-2 30-21 31q-19-1-21-31z" fill="#7a1430"/><line x1="122" y1="128" x2="122" y2="156" stroke="${W}" stroke-width="4"/><line x1="106" y1="158" x2="138" y2="158" stroke="${W}" stroke-width="5" stroke-linecap="round"/><path d="M190 168h70m-14-12l14 12-14 12" stroke="${P}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M20 168h20M14 152h18" stroke="${C}" stroke-width="3" stroke-linecap="round"/>`,
+pareja:`${fig(80,190,P,1.1,blind+'<path d="M18-36l30-10" stroke="#5c0f22" stroke-width="7" stroke-linecap="round"/>')}${fig(220,190,L,1.1,blind+'<path d="M-18-36l-30-10" stroke="#5c0f22" stroke-width="7" stroke-linecap="round"/>')}<path d="M136 80c0-14 14-14 14-2 0-12 14-12 14 2 0 14-14 22-14 28 0-6-14-14-14-28z" fill="${P}"/><text x="150" y="60" text-anchor="middle" fill="${C}" font-family="Caveat" font-size="22">¿?</text>`,
+tanga:`${[[0,3],[1,2],[2,1]].map(([r,n])=>Array.from({length:n},(_,i)=>{const x=170+i*40+r*20,y=170-r*42;return `<path d="M${x} ${y}h34l-5 40h-24z" fill="#a8324a"/><path d="M${x} ${y}h34" stroke="${W}" stroke-width="3"/>`}).join('')).join('')}<g transform="translate(70 90) rotate(-14)"><path d="M-40 0h80l-30 32h-20z" fill="${P}"/><path d="M-40 0h80" stroke="${W}" stroke-width="3"/></g><path d="M40 140q40 40 110 20" stroke="${C}" stroke-width="3" fill="none" stroke-dasharray="6 6"/>`,
+botella:`<line x1="10" y1="170" x2="290" y2="170" stroke="${L}" stroke-width="4"/><line x1="70" y1="150" x2="70" y2="190" stroke="${C}" stroke-width="5"/>${fig(40,170,P,.8)}<rect x="232" y="128" width="20" height="40" rx="6" fill="#fff8ec"/><rect x="237" y="116" width="10" height="14" fill="#fff8ec"/><path d="M80 120q80-50 140 0" stroke="${W}" stroke-width="3" fill="none" stroke-dasharray="6 6"/><path d="M212 110l10 12-15 4" stroke="${W}" stroke-width="3" fill="none"/>`,
+salchicha:`<rect x="80" y="40" width="140" height="22" rx="8" fill="${L}"/><rect x="142" y="40" width="16" height="22" fill="${C}"/><line x1="150" y1="62" x2="150" y2="110" stroke="${W}" stroke-width="3"/><rect x="138" y="108" width="24" height="56" rx="12" fill="#c46a6a" transform="rotate(8 150 136)"/><rect x="128" y="168" width="44" height="40" rx="8" fill="#fff8ec" opacity=".8"/><rect x="140" y="150" width="20" height="20" fill="#fff8ec" opacity=".8"/><path d="M110 120q-10 10 0 20M190 120q10 10 0 20" stroke="${C}" stroke-width="3" fill="none"/>`,
+papel:`<rect x="80" y="30" width="140" height="22" rx="8" fill="${L}"/><line x1="150" y1="52" x2="150" y2="80" stroke="${W}" stroke-width="3"/><line x1="150" y1="80" x2="135" y2="160" stroke="${C}" stroke-width="7" stroke-linecap="round"/><rect x="110" y="160" width="60" height="40" fill="${W}"/><ellipse cx="110" cy="180" rx="10" ry="20" fill="#e9dce3"/><ellipse cx="170" cy="180" rx="10" ry="20" fill="${W}" stroke="#d8c3cf"/><ellipse cx="170" cy="180" rx="4" ry="8" fill="${L}"/><path d="M60 100q-14 12 0 24M240 100q14 12 0 24" stroke="${P}" stroke-width="3" fill="none"/>`,
+karaoke:`<circle cx="120" cy="70" r="30" fill="${W}"/><path d="M95 70h50" stroke="#ccc" stroke-width="2"/><rect x="108" y="98" width="24" height="90" rx="10" fill="${P}"/><g fill="${C}"><circle cx="210" cy="140" r="12"/><rect x="219" y="70" width="5" height="70"/><path d="M219 70q24 8 26 30q-10-16-26-16z"/><circle cx="250" cy="110" r="9"/><rect x="256" y="58" width="4" height="52"/></g>${conf(6)}`,
+final:`${[[40,40,12],[90,25,8],[260,40,12],[210,25,8]].map(a=>star(...a)).join('')}<path d="M70 160l-12-90 50 40 42-60 42 60 50-40-12 90z" fill="${C}"/><rect x="70" y="160" width="160" height="22" rx="6" fill="${C}"/>${[108,150,192].map((x,i)=>`<circle cx="${x}" cy="140" r="9" fill="${i==1?P:'#a8324a'}"/>`).join('')}`
+};
+$$('[data-ill]').forEach(e=>e.innerHTML=`<svg viewBox="0 0 300 220" role="img" aria-hidden="true">${ILL[e.dataset.ill]}</svg>`);
+
+/* ---------- cronograma ---------- */
+const CR=[['0:00','Llegada, picada, tragos y equipos','30′'],['0:30','La Línea del Tiempo Express','10′'],['0:40','Teléfono Descompuesto con Mímica','20′'],['1:00','Pausa','15′',1],['1:15','Postas de Destreza','45′'],['2:00','Pausa','15′',1],['2:15','Desfile Express','20′'],['2:35','El Rosco del Novio','20′'],['2:55','Karaoke y coronación','30′']];
+$('#crono').innerHTML=CR.map(r=>`<div class="${r[3]?'pz':''}"><b>${r[0]}</b><span>${r[1]}</span><em>${r[2]}</em></div>`).join('');
+
+/* ---------- slides ---------- */
+const slides=$$('.slide');
+function show(i){i=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle('on',k===i));S.slide=i;$('#cnt').textContent=(i+1)+' / '+slides.length;if(slides[i].id==='s-ruleta')drawWheel();if(slides[i].id==='s-final')final();if(slides[i].id==='s-poses'){drawP();pLab()}slides[i].querySelectorAll('.timer').forEach(t=>t.lab&&t.lab());save();window.scrollTo(0,0)}
+$('#prev').onclick=()=>show(S.slide-1);$('#next').onclick=()=>show(S.slide+1);
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{
+  const tag=e.target.tagName;if(/INPUT|TEXTAREA/.test(tag)||e.target.isContentEditable)return;
+  if(slides[S.slide].id==='s-rosco'&&!$('#redit').classList.contains('on')){
+    const k=e.key.toLowerCase();
+    if(k==='p'){e.preventDefault();act('p');return}if(k==='n'){e.preventDefault();act('no');return}
+    if(e.key==='Enter'){e.preventDefault();act('ok');return}if(e.key===' '){e.preventDefault();rToggle();return}
+  }
+  if(e.key==='ArrowRight'||e.key==='PageDown')show(S.slide+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp')show(S.slide-1);
+});
+
+/* ---------- score ---------- */
+function score(){$$('.st').forEach(d=>{const t=+d.dataset.t,sp=d.querySelector('span');if(document.activeElement!==sp)sp.textContent=S.t[t];d.querySelector('strong').textContent=S.score[t]})}
+$$('.st').forEach(d=>{const t=+d.dataset.t;[-50,50,100,200].forEach(v=>{const b=document.createElement('button');b.className='sb';b.textContent=(v>0?'+':'−')+Math.abs(v);b.onclick=()=>{S.score[t]+=v;score();save()};d.appendChild(b)})});
+$$('.st span').forEach(sp=>{const t=+sp.parentNode.dataset.t;sp.oninput=()=>{S.t[t]=sp.textContent.trim()||('Equipo '+(t+1));$('#t'+(t+1)).value=S.t[t];$$('.timer').forEach(x=>x.lab&&x.lab());save()};sp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sp.blur()}}});
+$('#hide').onclick=()=>$('#score').classList.toggle('min');
+function final(){const [a,b]=S.score,w=a===b?-1:a>b?0:1;$('#fin').innerHTML=[0,1].map(t=>`<div class="${t===w?'win':''}">${esc(S.t[t])}<b>${S.score[t]}</b></div>`).join('');$('#ftit').textContent=w<0?'¡Empate! Desempata la novia':'¡Ganó '+S.t[w]+'!'}
+
+/* ---------- ruleta ---------- */
+const cv=$('#wheel'),cx=cv.getContext('2d');let rot=0,spinning=false;
+const all=()=>S.names.split('\n').map(s=>s.trim()).filter(Boolean);
+const pool=()=>{const used=new Set(S.teams.flat());return all().filter(n=>!used.has(n))};
+function drawWheel(){const p=pool(),n=p.length,R=380;cx.clearRect(0,0,800,800);cx.save();cx.translate(400,400);
+  if(!n){cx.beginPath();cx.arc(0,0,R,0,7);cx.fillStyle='#f3dfca';cx.fill();cx.fillStyle='#5c0f22';cx.font='700 56px Caveat';cx.textAlign='center';cx.fillText(all().length?'¡Equipos listos!':'Cargá los nombres',0,14);cx.restore();return}
+  const seg=2*Math.PI/n,cols=['#7a1430','#f3d9c8','#a8324a','#fff8ec'];
+  for(let i=0;i<n;i++){const a=rot+i*seg;cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,R,a,a+seg);cx.fillStyle=cols[(n%2===1&&i===n-1)?2:i%4];cx.fill();cx.strokeStyle='#5c0f22';cx.lineWidth=4;cx.stroke();
+    cx.save();cx.rotate(a+seg/2);cx.textAlign='right';cx.fillStyle=(i%2===0)?'#fff8ec':'#5c0f22';cx.font=`700 ${Math.max(30,Math.min(56,380/n+20))}px Caveat`;cx.fillText(p[i].slice(0,16),R-24,13);cx.restore()}
+  cx.beginPath();cx.arc(0,0,46,0,7);cx.fillStyle='#5c0f22';cx.fill();cx.restore()}
+function teams(){[0,1].forEach(t=>{$('#l'+(t+1)).innerHTML=S.teams[t].map(n=>`<li>${esc(n)}</li>`).join('');$('#t'+(t+1)).value=S.t[t]})}
+const toT=()=>S.teams[0].length<=S.teams[1].length?0:1;
+$('#spin').onclick=()=>{const p=pool();if(spinning||!p.length)return;spinning=true;$('#pick').textContent='';const n=p.length,seg=2*Math.PI/n,from=rot,to=rot+8*Math.PI+Math.random()*2*Math.PI,t0=performance.now(),D=4200;
+  const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-(1-k)**3;rot=from+(to-from)*e;drawWheel();if(k<1)return requestAnimationFrame(f);
+    rot%=2*Math.PI;const a=(((-Math.PI/2-rot)%(2*Math.PI))+2*Math.PI)%(2*Math.PI),name=p[Math.floor(a/seg)],t=toT();S.teams[t].push(name);spinning=false;$('#pick').textContent=`¡${name} va a ${S.t[t]}!`;teams();save();setTimeout(drawWheel,1400)};
+  requestAnimationFrame(f)};
+$('#all').onclick=()=>{if(spinning)return;const p=pool().sort(()=>Math.random()-.5);p.forEach(n=>S.teams[toT()].push(n));$('#pick').textContent='¡Equipos armados!';teams();drawWheel();save()};
+let rT=0;$('#resetT').onclick=e=>{if(!rT){e.target.textContent='¿Seguro? Tocá de nuevo';rT=setTimeout(()=>{rT=0;e.target.textContent='Reiniciar equipos'},3000);return}clearTimeout(rT);rT=0;e.target.textContent='Reiniciar equipos';S.teams=[[],[]];$('#pick').textContent='';teams();drawWheel();save()};
+$('#names').oninput=e=>{S.names=e.target.value;drawWheel();save()};
+[0,1].forEach(t=>$('#t'+(t+1)).oninput=e=>{S.t[t]=e.target.value||('Equipo '+(t+1));score();$$('.timer').forEach(x=>x.lab&&x.lab());save()});
+
+/* ---------- ruleta de posiciones ---------- */
+const pc=$('#pwheel'),pxc=pc.getContext('2d');let prot=0,pspin=false;
+const poses=()=>S.poses.split('\n').map(s=>s.trim()).filter(Boolean);
+function drawP(){const p=poses(),n=p.length,R=380,c=pxc;c.clearRect(0,0,800,800);c.save();c.translate(400,400);
+  if(!n){c.beginPath();c.arc(0,0,R,0,7);c.fillStyle='#f3dfca';c.fill();c.restore();return}
+  const seg=2*Math.PI/n,cols=['#7a1430','#f3d9c8','#a8324a','#fff8ec'];
+  for(let i=0;i<n;i++){const a=prot+i*seg;c.beginPath();c.moveTo(0,0);c.arc(0,0,R,a,a+seg);c.fillStyle=cols[(n%2===1&&i===n-1)?2:i%4];c.fill();c.strokeStyle='#5c0f22';c.lineWidth=4;c.stroke();
+    c.save();c.rotate(a+seg/2);c.textAlign='right';c.fillStyle=(i%2===0)?'#fff8ec':'#5c0f22';let fs=Math.max(26,Math.min(48,300/n+18));do{c.font=`700 ${fs}px Caveat`;fs-=2}while(fs>14&&c.measureText(p[i]).width>R-70);c.fillText(p[i],R-20,12);c.restore()}
+  c.beginPath();c.arc(0,0,46,0,7);c.fillStyle='#5c0f22';c.fill();c.restore()}
+const pLab=()=>$('#pspin').textContent='Girar para '+S.t[S.pt||0];
+$('#pspin').onclick=()=>{const p=poses();if(pspin||!p.length)return;pspin=true;$('#ppick').textContent='';const n=p.length,seg=2*Math.PI/n,from=prot,to=prot+8*Math.PI+Math.random()*2*Math.PI,t0=performance.now(),D=4200;
+  const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-(1-k)**3;prot=from+(to-from)*e;drawP();if(k<1)return requestAnimationFrame(f);
+    prot%=2*Math.PI;const a=(((-Math.PI/2-prot)%(2*Math.PI))+2*Math.PI)%(2*Math.PI),t=S.pt||0;$('#ppick').textContent=`${S.t[t]}: ${p[Math.floor(a/seg)]}`;S.pt=1-t;pspin=false;pLab();save()};
+  requestAnimationFrame(f)};
+$('#plist').oninput=e=>{S.poses=e.target.value;drawP();save()};
+
+/* ---------- timers ---------- */
+const fmt=(x,d)=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')+(d?'.'+Math.floor(x*10%10):'');
+$$('.timer').forEach(t=>{const sw=t.dataset.s==='sw',tot=sw?0:+t.dataset.s,k=t.dataset.k;let v=tot,id=null;
+  t.innerHTML=`<b></b><button class="go">Arrancar</button><button class="g rs">Reiniciar</button>`+(sw?`<button class="g a0"></button><button class="g a1"></button><small></small>`:'');
+  const d=t.querySelector('b'),go=t.querySelector('.go'),r=()=>d.textContent=fmt(v,sw);
+  const stop=()=>{clearInterval(id);id=null};
+  go.onclick=()=>{if(id){stop();go.textContent='Seguir';return}go.textContent='Pausa';let last=performance.now();
+    id=setInterval(()=>{const n=performance.now();v+=(sw?1:-1)*(n-last)/1000;last=n;if(!sw&&v<=0){v=0;stop();go.textContent='Arrancar';t.classList.add('end');beep()}r()},100)};
+  t.querySelector('.rs').onclick=()=>{stop();v=tot;go.textContent='Arrancar';t.classList.remove('end');r()};
+  if(sw){const lab=()=>{S.emb[k]=S.emb[k]||[0,0];[0,1].forEach(i=>t.querySelector('.a'+i).textContent='Sumar a '+S.t[i]);t.querySelector('small').textContent=`Totales · ${S.t[0]}: ${fmt(S.emb[k][0],1)} · ${S.t[1]}: ${fmt(S.emb[k][1],1)}`};
+    [0,1].forEach(i=>t.querySelector('.a'+i).onclick=()=>{stop();S.emb[k][i]+=v;v=0;go.textContent='Arrancar';r();lab();save()});
+    t.lab=lab}
+  r()});
+
+/* ---------- rosco ---------- */
+let rRun=null,busy=false;
+const R=S=>S.rs;
+function rDraw(){const st=S.rs.st,c=S.rs.cur;$('#rsvg').innerHTML=LET.map((l,i)=>{const a=-Math.PI/2+i*2*Math.PI/LET.length,x=300+250*Math.cos(a),y=300+250*Math.sin(a),s=st[l],f=s==='ok'?'var(--ok)':s==='no'?'var(--no)':s==='p'?'var(--pas)':'var(--pink)';
+  return `<g class="lt"><circle cx="${x}" cy="${y}" r="${i===c?31:25}" fill="${f}" stroke="${i===c?'#5c0f22':'#fbeedd'}" stroke-width="${i===c?6:3}"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" fill="#fff8ec">${l}</text></g>`}).join('')+
+  `<circle cx="300" cy="300" r="150" fill="#f3dfca" stroke="#5c0f22" stroke-width="3"/><text x="300" y="300" text-anchor="middle" font-size="92" fill="${S.rs.left<=10?'#b3261e':'#5c0f22'}">${Math.ceil(S.rs.left)}</text>`+
+  `<text x="300" y="350" text-anchor="middle" font-size="22" fill="#8a4b57">segundos</text><text x="245" y="400" text-anchor="middle" font-size="26" fill="#3f7d4e">✓ ${LET.filter(l=>st[l]==='ok').length}</text><text x="355" y="400" text-anchor="middle" font-size="26" fill="#b3261e">✗ ${LET.filter(l=>st[l]==='no').length}</text>`}
+function rPanel(msg){const l=LET[S.rs.cur],d=S.rosco.data[l];
+  if(S.rs.cur<0||msg){$('#rlet').textContent='';$('#rdef').textContent=msg||'¡Rosco terminado!';return}
+  $('#rlet').textContent=(d&&/^contiene/i.test(d[0])?'Contiene la ':'Con la ')+l;$('#rdef').textContent=d&&d[0]?d[0].replace(/^(empieza|contiene) con [a-z]\s*[:.-]?\s*|^contiene la [a-z]\s*[:.-]?\s*/i,''):'(falta la definición)'}
+const nextI=from=>{for(let k=1;k<=LET.length;k++){const i=(from+k)%LET.length,s=S.rs.st[LET[i]];if(!s||s==='p')return i}return -1};
+function done(){return S.rs.cur<0||S.rs.left<=0}
+function btns(){const off=busy||done();['#bp','#bn','#bo'].forEach(b=>$(b).disabled=off);$('#rgo').textContent=rRun?'Pausar reloj':(S.rs.left<S.rosco.time&&!done()?'Seguir reloj':'Arrancar reloj')}
+function rStop(){clearInterval(rRun);rRun=null;btns()}
+function rToggle(){if(rRun){rStop();return}if(done())return;let last=performance.now();
+  rRun=setInterval(()=>{const n=performance.now();S.rs.left-=(n-last)/1000;last=n;if(S.rs.left<=0){S.rs.left=0;rStop();beep();rPanel('¡Se terminó el tiempo!');$('#rans').textContent=''}rDraw();},200);btns()}
+$('#rgo').onclick=rToggle;
+function act(kind){if(busy||done())return;const l=LET[S.rs.cur];
+  if(kind==='p'){S.rs.st[l]='p';rStop();S.rs.cur=nextI(S.rs.cur);$('#rans').textContent='';rDraw();rPanel();btns();save();return}
+  S.rs.st[l]=kind;busy=true;const a=S.rosco.data[l];
+  $('#rans').className=kind==='ok'?'':'x';$('#rans').textContent=kind==='ok'?((a&&a[1])||'¡Correcta!'):'✗ No';
+  rDraw();btns();save();
+  setTimeout(()=>{busy=false;S.rs.cur=nextI(S.rs.cur);$('#rans').textContent='';if(S.rs.cur<0)rStop();rDraw();rPanel();btns();save()},kind==='ok'?2200:1300)}
+$('#bp').onclick=()=>act('p');$('#bn').onclick=()=>act('no');$('#bo').onclick=()=>act('ok');
+let rr=0;$('#rreset').onclick=e=>{if(!rr){e.target.textContent='¿Seguro? Tocá de nuevo';rr=setTimeout(()=>{rr=0;e.target.textContent='Reiniciar rosco'},3000);return}
+  clearTimeout(rr);rr=0;e.target.textContent='Reiniciar rosco';rStop();S.rs={st:{},cur:0,left:S.rosco.time};$('#rans').textContent='';rDraw();rPanel();btns();save()};
+$('#redbtn').onclick=()=>{$('#rtxt').value=LET.map(l=>{const d=S.rosco.data[l]||['',''];return `${l} | ${d[0]} | ${d[1]}`}).join('\n');$('#rtime').value=S.rosco.time;$('#redit').classList.add('on');$('#rtxt').focus()};
+$('#rcancel').onclick=()=>$('#redit').classList.remove('on');
+$('#rsave').onclick=()=>{const data={};$('#rtxt').value.split('\n').forEach(line=>{const p=line.split('|').map(s=>s.trim());const l=(p[0]||'').toUpperCase();if(LET.includes(l)&&(p[1]||p[2]))data[l]=[p[1]||'',p[2]||'']});
+  S.rosco.data=data;const t=Math.max(30,+$('#rtime').value||150);if(t!==S.rosco.time){S.rosco.time=t;if(!rRun&&!Object.keys(S.rs.st).length)S.rs.left=t}
+  $('#redit').classList.remove('on');rDraw();rPanel();btns();save()};
+
+/* ---------- boot ---------- */
+function start(d){let ls=null;try{ls=JSON.parse(localStorage.getItem('despedida-lh'))}catch(e){}
+  const src=(d&&d.score)?d:(ls||{});S=Object.assign(structuredClone(DEF),src);S.rosco=Object.assign(structuredClone(DEF.rosco),src.rosco||{});S.rs=Object.assign({st:{},cur:0,left:S.rosco.time},src.rs||{});S.emb=S.emb||{};
+  $('#nm').textContent=S.name;$('#plist').value=S.poses;$('#names').value=S.names;teams();score();rDraw();rPanel();btns();
+  $$('.timer').forEach(t=>t.lab&&t.lab());
+  show(S.slide||0)}
+$('#nm').oninput=e=>{S.name=e.target.textContent.trim()||'LH';save()};
+window.claude?.hot?.snapshot?.(()=>S);
+const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
+document.fonts?.ready.then(()=>slides[S.slide]?.id==='s-ruleta'&&drawWheel());
+}
+</script>
+</body>
+</html>
